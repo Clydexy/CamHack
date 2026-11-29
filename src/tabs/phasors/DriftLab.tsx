@@ -5,7 +5,7 @@ import { linePath, niceTicks, Plot, type Domain, type Scales } from './chart';
 import {
   defaultDrift, GATE_MIXES, phaseTolerance, PILOT_PHASE_STEP, runDrift,
   type DriftGate, type DriftRun, type DriftSettings, type GateMix,
-} from './driftLab';
+} from './driftModel';
 import { wrapDegrees } from './phasor';
 import { gateColours } from './planeCanvas';
 

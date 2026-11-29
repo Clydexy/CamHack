@@ -27,7 +27,7 @@ import subprocess
 import sys
 from threading import Thread
 
-from feature_common import emit, parse_args, run_capture
+from feature_common import emit, encode_samples, parse_args, run_capture
 from probe_interference import RATE, SEGMENT, write_recording
 from run_physical_multiplier import load_wiring
 
@@ -186,6 +186,7 @@ class Performance:
         self.trace = []
         self.pilots = []
         self.pending = None
+        self.played = (SILENT, SILENT)
         # A pilot is every note at once on both speakers, balanced and scaled to fit under MAX_LEVEL,
         # with the right speaker at each SWEEP phase in turn.
         self.pilot_gain = chord_level / GATE_LEVEL
@@ -227,8 +228,8 @@ class Performance:
         inverted = gate["type"] in ("XOR", "NOT")
         phase = (voice.add_phase + 180 * inverted) % 360
         right_on = 1 if gate["type"] == "NOT" else inputs[1]
-        put_segment(playback, segment, voice.left_tone if inputs[0] else SILENT,
-                    voice.right_tones[phase] if right_on else SILENT)
+        self.played = (voice.left_tone if inputs[0] else SILENT, voice.right_tones[phase] if right_on else SILENT)
+        put_segment(playback, segment, *self.played)
         self.pending = inputs, phase
 
     def decode(self, segment, window):
@@ -251,7 +252,12 @@ class Performance:
             "calibration_scale": voice.scale, "segment": segment,
         }
         self.trace.append(row)
-        self.events.put(("gate", row))
+        # The event also carries what was played and heard, for the Multiplier tab's scope.
+        # Raw arrays here; the writer thread encodes them so the audio callback never waits.
+        voice_left, voice_right = self.played
+        self.events.put(("gate", {**row, "samples": {
+            "left": voice_left[OFFSET:OFFSET + WINDOW], "right": voice_right[OFFSET:OFFSET + WINDOW],
+            "microphone": array("f", window)}}))
 
     def recalibrate(self, segment):
         """Refresh every note's scale and adding phase from the pilot sweep that just ended."""
@@ -278,7 +284,11 @@ class Performance:
 def write_events(events):
     """Print from a thread of its own so the audio callback never waits on stdout."""
     while (event := events.get()) is not None:
-        emit(event[0], **event[1])
+        name, data = event
+        if "samples" in data:
+            data = {**{key: value for key, value in data.items() if key != "samples"},
+                    **{key: encode_samples(value) for key, value in data["samples"].items()}}
+        emit(name, **data)
 
 
 def read_params(params):

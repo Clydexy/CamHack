@@ -3,7 +3,7 @@ import { acousticGate, idealConfig, SimulatedAcousticBackend } from '../../engin
 import { mixSeed } from './gateLab';
 import {
   defaultDrift, phaseTolerance, PILOT_PHASE_STEP, planGates, roomPhasePath, runDrift, slotsNeeded, type DriftSettings,
-} from './driftLab';
+} from './driftModel';
 
 const backend = new SimulatedAcousticBackend();
 const still: DriftSettings = { ...defaultDrift, gates: 60, linearRate: 0, randomWalk: 0, noise: 0 };

@@ -44,13 +44,55 @@ export function renderTones(tones: Tone[], durationMs: number, sampleRate = 4800
   return [left, right];
 }
 
+// A listening timbre for sonification. Unlike renderTones this is not the physical signal:
+// it may transpose the pitch and adds a few decaying harmonics, so it is only for the ears.
+export interface Voice {
+  transpose?: number;   // frequency multiplier, e.g. 0.25 = two octaves down
+  partials?: number[];  // amplitudes of harmonics 1, 2, 3, ...
+  attackMs?: number;
+  decayMs?: number;     // time constant of the fundamental; harmonic h decays h times faster
+}
+
+// A soft mallet: quick attack, warm 2nd/3rd harmonics that fade first, natural decay.
+export const softVoice: Voice = { partials: [1, 0.4, 0.12], attackMs: 6 };
+
+export function renderVoice(tones: Tone[], durationMs: number, voice: Voice = softVoice, sampleRate = 48000): [Float32Array, Float32Array] {
+  const count = Math.max(2, Math.round(durationMs / 1000 * sampleRate));
+  const attack = Math.max(1, Math.round((voice.attackMs ?? 6) / 1000 * sampleRate));
+  const release = Math.max(1, Math.min(Math.round(0.012 * sampleRate), count >> 1));
+  const tau = (voice.decayMs ?? durationMs / 2.5) / 1000 * sampleRate;
+  const partials = voice.partials ?? [1];
+  const left = new Float32Array(count); const right = new Float32Array(count);
+  for (const tone of tones) {
+    const frequency = tone.frequency * (voice.transpose ?? 1); const phase = tone.rightPhase ?? 0;
+    partials.forEach((amplitude, index) => {
+      const harmonic = index + 1;
+      if (!amplitude || harmonic * frequency >= sampleRate / 2) return;
+      const omega = 2 * Math.PI * harmonic * frequency / sampleRate;
+      for (let i = 0; i < count; i++) {
+        const level = amplitude * Math.exp(-i * harmonic / tau);
+        left[i] += tone.left * level * Math.sin(omega * i);
+        right[i] += tone.right * level * Math.sin(omega * i + phase);
+      }
+    });
+  }
+  let peak = 1;
+  for (let i = 0; i < count; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
+  for (let i = 0; i < count; i++) {
+    const envelope = Math.min(1, i / attack, (count - 1 - i) / release) / peak;
+    left[i] *= envelope; right[i] *= envelope;
+  }
+  return [left, right];
+}
+
 // Schedules `tones` at AudioContext time `when` (default: now) and returns the end time,
-// so consecutive calls can be chained without gaps.
-export function playTones(tones: Tone[], durationMs: number, when?: number): number {
+// so consecutive calls can be chained without gaps. With a `voice`, plays renderVoice instead
+// of the plain sines of renderTones.
+export function playTones(tones: Tone[], durationMs: number, when?: number, voice?: Voice): number {
   const ctx = audioContext();
   const start = Math.max(when ?? 0, ctx.currentTime);
   if (tones.some(tone => tone.left || tone.right)) {
-    const [left, right] = renderTones(tones, durationMs, ctx.sampleRate);
+    const [left, right] = voice ? renderVoice(tones, durationMs, voice, ctx.sampleRate) : renderTones(tones, durationMs, ctx.sampleRate);
     const buffer = ctx.createBuffer(2, left.length, ctx.sampleRate);
     buffer.getChannelData(0).set(left); buffer.getChannelData(1).set(right);
     const source = ctx.createBufferSource();
