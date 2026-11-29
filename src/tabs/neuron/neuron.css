@@ -1,0 +1,62 @@
+/* Neuron tab. Purple is the acoustic (superposed) result, cyan the left speaker, amber the right. */
+.neuron-pad{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;aspect-ratio:1;max-width:320px;margin:0 auto;padding:3px;background:#080f19;border:1px solid var(--line);border-radius:6px;touch-action:none;user-select:none;cursor:crosshair}
+.neuron-cell{position:relative;background:#111b2a;border-radius:2px;overflow:hidden}
+.neuron-cell i{position:absolute;inset:0;background:#d9f3ff}
+.neuron-presets{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:14px 0 10px}
+.neuron-presets .ghost-button{padding:7px 0;font:12px 'IBM Plex Mono',monospace}
+.neuron-gap{margin-top:14px}
+.neuron-link{padding:0;background:none;border:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--cyan)}
+.neuron-link:hover:not(:disabled){background:none;text-decoration:underline}
+
+.neuron-verdict{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.neuron-digit{width:84px;height:84px;display:grid;place-items:center;border-radius:6px;border:1px solid;font:500 58px 'IBM Plex Mono',monospace;line-height:1}
+.neuron-digit.good{color:var(--green);border-color:#244f40;background:#142820}
+.neuron-digit.bad{color:var(--red);border-color:#6b2c39;background:#2a141a}
+.neuron-verdict-text{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-right:auto}
+
+.neuron-chart{width:100%;min-width:0;margin-top:8px;overflow:hidden}
+.neuron-chart svg{display:block}
+.neuron-grid{stroke:#182333;stroke-width:1}
+.neuron-zero{stroke:#3a4c63;stroke-width:1}
+.neuron-half{stroke:#3a4c63;stroke-width:1}
+.neuron-tick{font:9px 'IBM Plex Mono',monospace;fill:var(--muted)}
+.neuron-axis-title{font:10px 'IBM Plex Mono',monospace;fill:#9fb1c6}
+.neuron-digit-label{font:500 15px 'IBM Plex Mono',monospace;fill:#e2eef8}
+.neuron-value{font:10px 'IBM Plex Mono',monospace;fill:#e2eef8}
+.neuron-bar.acoustic{fill:var(--purple)}
+.neuron-bar.reference{fill:#55677d}
+.neuron-bar.excitation{fill:var(--cyan)}
+.neuron-bar.inhibition{fill:var(--amber)}
+.neuron-winner{stroke-width:1}
+.neuron-winner.good{fill:#6bdab014;stroke:#6bdab066}
+.neuron-winner.bad{fill:#ff748914;stroke:#ff748980}
+.neuron-expected{fill:none;stroke:#7e90a6;stroke-width:1}
+
+.neuron-legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin:8px 0 2px;font-size:11px;color:#a5b6c9}
+.neuron-legend span{display:inline-flex;align-items:center;gap:7px}
+.neuron-legend i{width:12px;height:4px;border-radius:2px;flex-shrink:0}
+.neuron-legend em{font:normal 10px 'IBM Plex Mono',monospace;color:#d1e0ef}
+.neuron-legend .acoustic,.neuron-legend .classifier{background:var(--purple)}
+.neuron-legend .reference{background:#55677d}
+.neuron-legend .excitation,.neuron-legend .multiplier{background:var(--cyan)}
+.neuron-legend .inhibition{background:var(--amber)}
+.neuron-caption{margin-top:12px;max-width:900px}
+.neuron-caption b{color:#b6c7db;font-weight:600}
+
+.neuron-thesis-controls{margin-bottom:12px}
+.neuron-progress{display:inline-flex;align-items:center;gap:10px;margin-left:auto;font:10px 'IBM Plex Mono',monospace;color:var(--muted)}
+.neuron-progress i{width:90px;height:3px;background:#243247;border-radius:2px;overflow:hidden}
+.neuron-progress b{display:block;height:100%;background:var(--cyan);transition:width .12s}
+.neuron-thesis{touch-action:pan-y}
+.neuron-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.neuron-line.classifier{stroke:var(--purple)}
+.neuron-line.multiplier{stroke:var(--cyan)}
+.neuron-dot{stroke:#0d1420;stroke-width:2}
+.neuron-dot.classifier,.neuron-key.classifier{fill:var(--purple)}
+.neuron-dot.multiplier,.neuron-key.multiplier{fill:var(--cyan)}
+.neuron-drop,.neuron-crosshair{stroke:#4a5d75;stroke-width:1}
+.neuron-crossing{font:10px 'IBM Plex Mono',monospace;fill:#e2eef8}
+.neuron-tooltip{fill:#080f19;stroke:#29394e}
+.neuron-tooltip-title{font:500 11px 'IBM Plex Mono',monospace;fill:#e2eef8}
+.neuron-tooltip-row{font:10px 'IBM Plex Mono',monospace;fill:#a5b6c9}
+.neuron-tooltip-value{font:10px 'IBM Plex Mono',monospace;fill:#e2eef8}

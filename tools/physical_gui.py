@@ -51,7 +51,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if self.headers.get_content_type() != "application/json" or not 0 < length <= 1024:
+            if self.headers.get_content_type() != "application/json" or not 0 < length <= 16384:
                 raise ValueError
             data = json.loads(self.rfile.read(length))
             run_id = data["runId"]
@@ -69,6 +69,17 @@ class Handler(SimpleHTTPRequestHandler):
             self.json_response(200, {"stopped": True})
             return
 
+        if self.path == "/api/physical/tool":
+            # Feature tabs: tools/feature_<tool>.py validates its own params and
+            # prints one JSON event per line, like the multiplier runners.
+            tool, params = data.get("tool"), data.get("params", {})
+            if (not isinstance(tool, str) or not re.fullmatch(r"[a-z]{1,32}", tool) or
+                    not isinstance(params, dict) or not (ROOT / "tools" / f"feature_{tool}.py").is_file()):
+                self.json_response(400, {"message": "Unknown feature runner."})
+                return
+            self.stream_run(run_id, f"feature_{tool}.py", ["--params", json.dumps(params)])
+            return
+
         if self.path != "/api/physical/run":
             self.json_response(404, {"message": "Unknown endpoint."})
             return
@@ -81,19 +92,18 @@ class Handler(SimpleHTTPRequestHandler):
         if any(type(value) is not int or not 0 <= value < 2 ** width for value in operands):
             self.json_response(400, {"message": f"Enter two integers from 0 to {2 ** width - 1}."})
             return
-        self.stream_run(run_id, operands, width, carriers)
+        runner = "run_physical_multiplier.py" if carriers == 1 else "run_multicarrier_multiplier.py"
+        flags = ["--stream"] if carriers == 1 else ["--carriers", str(carriers)]
+        self.stream_run(run_id, runner, [*map(str, operands), "--width", str(width), *flags])
 
-    def stream_run(self, run_id, operands, width, carriers):
+    def stream_run(self, run_id, runner, arguments):
         with self.server.lock:
             if self.server.active is not None:
                 self.json_response(409, {"message": "The microphone is already in use by a circuit run."})
                 return
             output = Path(mkdtemp(prefix="phase-shift-gui-")) / "capture"
-            runner = "run_physical_multiplier.py" if carriers == 1 else "run_multicarrier_multiplier.py"
-            flags = ["--stream"] if carriers == 1 else ["--carriers", str(carriers)]
             process = subprocess.Popen(
-                [sys.executable, "-B", str(ROOT / "tools" / runner), *map(str, operands),
-                 "--width", str(width), "--output", str(output), *flags],
+                [sys.executable, "-B", str(ROOT / "tools" / runner), *arguments, "--output", str(output)],
                 cwd=ROOT, stdout=subprocess.PIPE,
             )
             self.server.active = run_id, process

@@ -1,0 +1,72 @@
+/* Phasors tab. Every class is prefixed with the tab id. */
+.phasors-field{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.phasors-field-label{font:9px 'IBM Plex Mono',monospace;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+.phasors-segments{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.phasors-segments button{padding:8px 0;font:11px 'IBM Plex Mono',monospace;color:#95a9c1}
+.phasors-segments button.active{background:#102b3a;border-color:#295b71;color:var(--cyan)}
+.phasors-bit-toggle{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;text-align:left}
+.phasors-bit-toggle b{width:30px;height:30px;display:grid;place-items:center;border-radius:4px;background:#0a111c;border:1px solid #29394e;font:500 16px 'IBM Plex Mono',monospace;color:#61738b}
+.phasors-bit-toggle.on b{background:#102b3a;border-color:#295b71;color:var(--cyan)}
+.phasors-bit-toggle span{font-size:11px;color:#a5b6c9}
+.phasors-presets{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.phasors-presets .ghost-button{padding:4px 8px;font:10px 'IBM Plex Mono',monospace}
+.phasors-actions{margin:20px 0 12px}
+
+.phasors-explorer{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.phasors-plane{border:1px solid var(--line);border-radius:4px;background:#0a1019}
+.phasors-legend{list-style:none;display:flex;flex-direction:column;gap:5px;margin:12px 0 0;padding:0;font-size:11px;color:#a5b6c9}
+.phasors-legend.inline{flex-direction:row;flex-wrap:wrap;gap:6px 16px}
+.phasors-legend li{display:flex;align-items:center;gap:8px}
+.phasors-legend i{width:16px;height:3px;border-radius:2px;flex-shrink:0}
+.phasors-legend i.phasors-legend-threshold{height:0;border-top:1.5px dashed #c8d6e6;border-radius:0}
+.phasors-legend i.phasors-legend-dot{width:9px;height:9px;border-radius:50%}
+.phasors-readout{flex:1;min-width:230px;display:flex;flex-direction:column;gap:18px}
+.phasors-bit{display:flex;align-items:center;gap:16px}
+.phasors-bit b{width:76px;height:76px;display:grid;place-items:center;border-radius:6px;border:1px solid;font:500 44px 'IBM Plex Mono',monospace}
+.phasors-bit span{font:10px/1.6 'IBM Plex Mono',monospace;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.phasors-bit.good b{color:var(--green);border-color:#244f40;background:#142820}
+.phasors-bit.bad b{color:var(--red);border-color:#6b2c39;background:#2a141a}
+.phasors-flips p{margin:6px 0 0;font-size:13px;color:#e2eef8;line-height:1.5}
+
+.phasors-strip{display:flex;gap:12px;flex-wrap:wrap}
+.phasors-mini{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;background:#0a1019;border:1px solid var(--line);border-radius:6px}
+.phasors-mini.wrong{border-color:#6b2c39}
+.phasors-mini.selected{box-shadow:0 0 0 1px var(--cyan)}
+.phasors-mini-caption{font-size:11px;color:#d1e0ef}
+.phasors-verdict{font:9px 'IBM Plex Mono',monospace;letter-spacing:.6px;padding:4px 8px;border-radius:4px;border:1px solid}
+.phasors-verdict.right{color:var(--green);border-color:#244f40;background:#142820}
+.phasors-verdict.wrong{color:var(--red);border-color:#6b2c39;background:#2a141a}
+
+.phasors-section{margin:12px 0 -4px;font:10px 'IBM Plex Mono',monospace;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;font-weight:400}
+.phasors-constellation{cursor:crosshair}
+.phasors-legend i.phasors-legend-square{width:9px;height:9px;border-radius:1px}
+.phasors-legend i.phasors-legend-diamond{width:8px;height:8px;border-radius:1px;transform:rotate(45deg)}
+.phasors-legend i.phasors-legend-band{width:16px;height:9px;background:rgba(107,218,176,.16);border-top:1px solid rgba(107,218,176,.5);border-bottom:1px solid rgba(107,218,176,.5);border-radius:0}
+.phasors-legend i.phasors-legend-pilot{width:2px;height:9px;background:#b6c7db;border-radius:0}
+.phasors-source{margin:0;font-size:10px;letter-spacing:.8px;color:#b6c7db}
+/* Fixed height: the list changes as the pointer moves and must not push the page around. */
+.phasors-detail{display:flex;flex-direction:column;gap:8px;height:190px;overflow-y:auto;padding:10px 12px;background:#0a1019;border:1px solid var(--line);border-radius:4px}
+.phasors-gate-row{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#a5b6c9;padding-left:8px;border-left:2px solid var(--green)}
+.phasors-gate-row.wrong{border-left-color:var(--red)}
+.phasors-gate-row b{color:#e2eef8;font-weight:500}
+.phasors-local{display:flex;flex-direction:column;max-width:420px}
+.phasors-lead{margin-bottom:16px}
+.phasors-check{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:12px;color:#d1e0ef;cursor:pointer}
+.phasors-check input{accent-color:var(--cyan);width:15px;height:15px}
+.phasors-lab-stats{margin-bottom:16px}
+
+/* The SVG is sized in pixels from the measured width; clipping stops it holding the card open while it catches up. */
+.phasors-plot{width:100%;min-width:0;overflow:hidden}
+.phasors-plot svg{display:block}
+.phasors-plot-grid{stroke:#1a2534;stroke-width:1}
+.phasors-plot-axis{stroke:#2b3a4d;stroke-width:1}
+.phasors-plot-tick{fill:var(--muted);font:9px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.phasors-plot-title{fill:#b6c7db;font:9px 'IBM Plex Mono',monospace;letter-spacing:.8px}
+.phasors-plot-note{fill:#cbd7e6;font:9px 'IBM Plex Mono',monospace}
+.phasors-plot-line{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.phasors-plot-band{fill:rgba(107,218,176,.09)}
+.phasors-plot-threshold{stroke:#c8d6e6;stroke-width:1.25;stroke-dasharray:5 4}
+.phasors-plot-pilot{stroke:#b6c7db;stroke-width:1}
+.phasors-plot-misread{stroke:var(--red);stroke-width:1.5}
+.phasors-plot-crosshair{stroke:#5d7189;stroke-width:1}
+.phasors-hover{min-height:18px;margin:8px 0 10px;font-size:11px;color:#d1e0ef}

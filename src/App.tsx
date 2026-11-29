@@ -8,6 +8,7 @@ import { buildMultiplier, evaluateGate, inputValues, readOutput, type Trace, typ
 import { descendants, digitalReference } from './engine/reference';
 import { Waveform } from './Waveform';
 import { stopPhysicalRun, streamPhysicalRun, toPhysicalTrace } from './physical';
+import { publishRun } from './shared/runStore';
 const backend=new SimulatedAcousticBackend();
 const label=(id:string)=>id.startsWith('p')?`PP ${id.slice(1)}`:id.toUpperCase().replace('_','·');
 type GateData={physical:boolean;primitives:Gate[];outputBits:(Bit|null|undefined)[];inputBits:(Bit|null|undefined)[];title:string;kind:string;entries:Trace[];selected:boolean;divergent:boolean;affected:boolean;disturbed:boolean;ready:boolean;executing:boolean;expanded:boolean;onExpand?:()=>void;onInspect:(id:string)=>void};
@@ -38,6 +39,7 @@ export default function App(){
  const [hardwareStatus,setHardwareStatus]=useState<'idle'|'calibrating'|'running'|'complete'|'stopped'|'error'>('idle');
  const [hardwareError,setHardwareError]=useState('');
  const [followLive,setFollowLive]=useState(true);
+ const [summary,setSummary]=useState<Record<string,unknown>>();
  const followRef=useRef(true);
  const traceList=useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -70,7 +72,9 @@ export default function App(){
  const firstError=traces.find(t=>t.output!==null&&t.output!==referenceRun.values[t.gate.id]);
  const affected=useMemo(()=>firstError?descendants(circuit,firstError.gate.id):new Set<string>(),[circuit,firstError]);
  const current=byId.get(selected);const finished=traces.length===circuit.gates.length&&(!physical||hardwareStatus==='complete');const result=finished?readOutput(circuit,values.current):null;
- const reset=useCallback(()=>{epoch.current++;cursor.current=0;values.current=inputValues(a,b,width);setTraces([]);setActiveGates([]);setRunning(false);setHardwareStatus('idle');setHardwareError('');},[a,b,width]);
+ const reset=useCallback(()=>{epoch.current++;cursor.current=0;values.current=inputValues(a,b,width);setTraces([]);setActiveGates([]);setRunning(false);setHardwareStatus('idle');setHardwareError('');setSummary(undefined);},[a,b,width]);
+ // Other tabs visualise the latest run through the shared store.
+ useEffect(()=>{publishRun({circuit,traces,a,b,width,physical,carriers,running,summary});},[circuit,traces,a,b,width,physical,carriers,running,summary]);
  useEffect(()=>{reset();if(pendingRun.current){pendingRun.current=false;setRunning(true);}},[reset]);
  const step=useCallback(async()=>{
   if(busy.current||cursor.current>=circuit.gates.length)return;busy.current=true;const token=epoch.current;const gate=circuit.gates[cursor.current];
@@ -109,6 +113,7 @@ export default function App(){
       throw new Error('The physical result does not match the received gate trace.');
      }
      setHardwareStatus('complete');
+     setSummary({...event});
     }
    });
   }catch(error){

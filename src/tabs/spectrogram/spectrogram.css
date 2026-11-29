@@ -1,0 +1,51 @@
+/* Spectrogram tab. Every class is prefixed with the tab id. */
+.spectrogram-view{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spectrogram-canvas-wrap{position:relative;width:100%;height:clamp(320px,52vh,560px);min-width:0}
+.spectrogram-canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;border-radius:3px}
+.spectrogram-canvas-wrap.selectable canvas{cursor:pointer}
+.spectrogram-canvas-wrap canvas:focus-visible{outline:1px solid var(--cyan);outline-offset:2px}
+
+.spectrogram-readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 18px;padding:8px 12px;background:#080f19;border:1px solid var(--line);border-radius:4px}
+.spectrogram-readout span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.spectrogram-readout small{font:9px 'IBM Plex Mono',monospace;letter-spacing:.8px;color:var(--muted)}
+.spectrogram-readout b{font:500 12px 'IBM Plex Mono',monospace;color:#e2eef8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.spectrogram-controls{padding:12px 18px}
+.spectrogram-toolbar{gap:14px 24px;align-items:flex-end}
+.spectrogram-segmented{display:inline-flex}
+.spectrogram-segmented .ghost-button{border-radius:0;margin-left:-1px}
+.spectrogram-segmented .ghost-button:first-child{border-radius:5px 0 0 5px;margin-left:0}
+.spectrogram-segmented .ghost-button:last-child{border-radius:0 5px 5px 0}
+.spectrogram-segmented .ghost-button.active{position:relative;color:var(--cyan)}
+.spectrogram-control{display:flex;flex-direction:column;gap:6px}
+.spectrogram-control-label{font:9px 'IBM Plex Mono',monospace;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+.spectrogram-slider{width:220px;max-width:100%}
+.spectrogram-legend{width:200px;max-width:100%}
+.spectrogram-legend-bar{height:10px;border-radius:2px;border:1px solid var(--line)}
+.spectrogram-legend-ends{display:flex;justify-content:space-between;font:9px 'IBM Plex Mono',monospace;color:var(--muted)}
+.spectrogram-operand{width:86px}
+.spectrogram-operand input{width:100%}
+
+.spectrogram-empty{display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:28px 4px}
+.spectrogram-empty p{margin:0;max-width:640px;line-height:1.5;color:#9fb1c6}
+.spectrogram-empty a{color:var(--cyan);text-decoration:underline}
+.spectrogram-alert{margin:0;padding:10px 12px;border:1px solid #6b2c39;border-radius:4px;background:#2a141a;color:var(--red);font-size:12px;line-height:1.5}
+.spectrogram-peak .stat b{font-size:18px}
+
+.spectrogram-detail{display:grid;grid-template-columns:minmax(260px,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.spectrogram-spectrum{position:relative;height:220px;min-width:0}
+.spectrogram-spectrum canvas{position:absolute;inset:0;width:100%;height:100%}
+.spectrogram-verdict{font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.6px;vertical-align:middle}
+.spectrogram-verdict.good{color:var(--green)}
+.spectrogram-verdict.bad{color:var(--red)}
+.spectrogram-verdict.warn{color:var(--amber)}
+.spectrogram-gate-table-wrap{max-height:220px;overflow:auto}
+.spectrogram-gate-table{width:100%;border-collapse:collapse;font:11px 'IBM Plex Mono',monospace}
+.spectrogram-gate-table th{position:sticky;top:0;background:#0d1420;text-align:left;font-weight:400;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:4px 8px 6px 0}
+.spectrogram-gate-table td{padding:4px 8px 4px 0;border-top:1px solid var(--line);color:#d1e0ef;white-space:nowrap}
+.spectrogram-gate-table tr.diverged td{color:var(--red)}
+
+@media(max-width:900px){
+  .spectrogram-detail{grid-template-columns:minmax(0,1fr)}
+  .spectrogram-readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

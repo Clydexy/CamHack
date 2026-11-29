@@ -3,6 +3,7 @@ import argparse
 import ctypes as ct
 import json
 import math
+import os
 import statistics
 import struct
 import sys
@@ -15,6 +16,12 @@ RATE = 48000
 BLOCK = 512
 SEGMENT = 24576  # 512 ms
 PHASES = (0, 180, 90, 270, 30, 210, 120, 300, 60, 240, 150, 330)
+MACOS = sys.platform == "darwin"
+# PortAudio device names are matched exactly first, then by substring. On Linux,
+# ALSA's "default" device follows the PipeWire/PulseAudio default sink and source.
+DEFAULT_DEVICE = "MacBook" if MACOS else "default"
+INPUT_DEVICE = os.environ.get("PHASE_SHIFT_INPUT", DEFAULT_DEVICE)
+OUTPUT_DEVICE = os.environ.get("PHASE_SHIFT_OUTPUT", DEFAULT_DEVICE)
 
 
 class DeviceInfo(ct.Structure):
@@ -39,14 +46,17 @@ Callback = ct.CFUNCTYPE(ct.c_int, ct.c_void_p, ct.c_void_p, ct.c_ulong,
 
 
 def capture(playback, input_name, output_name, list_devices=False, on_segment=None, frames_per_buffer=BLOCK):
-    lib_path = find_library("portaudio")
+    lib_path = os.environ.get("PHASE_SHIFT_PORTAUDIO") or find_library("portaudio")
     if not lib_path:
         lib_path = next((str(path) for path in (
             Path("/opt/homebrew/lib/libportaudio.dylib"),
             Path("/usr/local/lib/libportaudio.dylib"),
+            Path("/usr/lib/x86_64-linux-gnu/libportaudio.so.2"),
+            Path("/usr/lib/aarch64-linux-gnu/libportaudio.so.2"),
         ) if path.exists()), None)
     if not lib_path:
-        raise RuntimeError("PortAudio not found. On macOS, install it with brew install portaudio.")
+        raise RuntimeError("PortAudio not found. On macOS, run brew install portaudio. "
+                           "On Debian/Ubuntu, run sudo apt install libportaudio2.")
     pa = ct.CDLL(lib_path)
     pa.Pa_GetErrorText.argtypes = [ct.c_int]
     pa.Pa_GetErrorText.restype = ct.c_char_p
@@ -109,11 +119,11 @@ def capture(playback, input_name, output_name, list_devices=False, on_segment=No
             return None
 
         def select_device(name, direction, minimum):
-            matches = [
-                index for index, info in devices_by_index.items()
-                if name.casefold() in info.name.decode().casefold()
-                and getattr(info, direction) >= minimum
-            ]
+            usable = {index: info.name.decode().casefold() for index, info in devices_by_index.items()
+                      if getattr(info, direction) >= minimum}
+            matches = [index for index, device in usable.items() if device == name.casefold()]
+            if not matches:
+                matches = [index for index, device in usable.items() if name.casefold() in device]
             if len(matches) != 1:
                 raise RuntimeError(f"Expected one {direction} device matching {name!r}. Use --list-devices.")
             return matches[0]
@@ -126,8 +136,12 @@ def capture(playback, input_name, output_name, list_devices=False, on_segment=No
         print(f"Input: {devices['input']} | Output: {devices['output']}", file=sys.stderr, flush=True)
         if speaker.outputs < 2:
             raise RuntimeError("The selected output does not provide two channels.")
-        input_params = StreamParameters(mic_index, 1, 1, mic.low_input, None)
-        output_params = StreamParameters(speaker_index, 2, 1, speaker.low_output, None)
+        # Linux sound servers underrun more readily at PortAudio's low-latency
+        # defaults. The 250 ms capture offset tolerates the higher latency.
+        input_latency = mic.low_input if MACOS else mic.high_input
+        output_latency = speaker.low_output if MACOS else speaker.high_output
+        input_params = StreamParameters(mic_index, 1, 1, input_latency, None)
+        output_params = StreamParameters(speaker_index, 2, 1, output_latency, None)
         check(pa.Pa_OpenStream(ct.byref(stream), ct.byref(input_params), ct.byref(output_params),
                                RATE, frames_per_buffer, 0, transfer, None))
         check(pa.Pa_StartStream(stream))
@@ -193,8 +207,8 @@ def write_recording(path, recorded):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list-devices", action="store_true")
-    parser.add_argument("--input-device", default="MacBook")
-    parser.add_argument("--output-device", default="MacBook")
+    parser.add_argument("--input-device", default=INPUT_DEVICE)
+    parser.add_argument("--output-device", default=OUTPUT_DEVICE)
     parser.add_argument("--frequency", type=int, default=1500)
     parser.add_argument("--level", type=float, default=0.018, help="Digital amplitude per channel")
     parser.add_argument("--right-level", type=float, help="Override the right-channel amplitude")

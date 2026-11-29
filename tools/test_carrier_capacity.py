@@ -4,6 +4,7 @@ from array import array
 import ctypes as ct
 import json
 import math
+import sys
 import time
 from pathlib import Path
 from random import Random
@@ -19,15 +20,20 @@ FREQUENCIES = (1820, 1935, 2050, 2135, 2200, 2325, 2450, 2575, 2700, 2815,
 SURVEY_LEVEL = .055
 # Preserve headroom even when every tone peaks at once. No clipping or limiter.
 CHANNEL_BUDGET = .27
-_ACCELERATE = ct.CDLL("/System/Library/Frameworks/Accelerate.framework/Accelerate")
-_VADD = _ACCELERATE.vDSP_vadd
-_VADD.argtypes = [ct.c_void_p, ct.c_long, ct.c_void_p, ct.c_long,
-                  ct.c_void_p, ct.c_long, ct.c_ulong]
-_VADD.restype = None
-_DOT = _ACCELERATE.vDSP_dotpr
-_DOT.argtypes = [ct.c_void_p, ct.c_long, ct.c_void_p, ct.c_long,
-                 ct.POINTER(ct.c_float), ct.c_ulong]
-_DOT.restype = None
+if sys.platform == "darwin":
+    _ACCELERATE = ct.CDLL("/System/Library/Frameworks/Accelerate.framework/Accelerate")
+    _VADD = _ACCELERATE.vDSP_vadd
+    _VADD.argtypes = [ct.c_void_p, ct.c_long, ct.c_void_p, ct.c_long,
+                      ct.c_void_p, ct.c_long, ct.c_ulong]
+    _VADD.restype = None
+    _DOT = _ACCELERATE.vDSP_dotpr
+    _DOT.argtypes = [ct.c_void_p, ct.c_long, ct.c_void_p, ct.c_long,
+                     ct.POINTER(ct.c_float), ct.c_ulong]
+    _DOT.restype = None
+    _np = None
+else:
+    # Accelerate is macOS-only; numpy provides the same float32 add and dot.
+    import numpy as _np
 EXTRA_FREQUENCIES = (4275, 4385, 4515, 4635, 4780, 4915, 5060, 5225, 5390, 5515, 5665, 5815)
 
 
@@ -39,6 +45,10 @@ class Detector:
         self.cosine = array("f", (math.cos(angle * i) * 2 / WINDOW for i in range(WINDOW)))
 
     def phasor(self, window):
+        if _np is not None:
+            samples = _np.frombuffer(window, dtype=_np.float32)
+            return complex(_np.dot(samples, _np.frombuffer(self.sine, dtype=_np.float32)),
+                           _np.dot(samples, _np.frombuffer(self.cosine, dtype=_np.float32)))
         source = window.buffer_info()[0]
         real, imaginary = ct.c_float(), ct.c_float()
         _DOT(source, 1, self.sine.buffer_info()[0], 1, ct.byref(real), WINDOW)
@@ -51,6 +61,11 @@ class Detector:
 
 def mix(parts):
     output = array("f", SILENCE)
+    if _np is not None:
+        total = _np.frombuffer(output, dtype=_np.float32)
+        for part in parts:
+            _np.add(total, _np.frombuffer(part, dtype=_np.float32), out=total)
+        return output
     destination = output.buffer_info()[0]
     for part in parts:
         _VADD(destination, 1, part.buffer_info()[0], 1, destination, 1, len(output))

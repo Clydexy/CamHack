@@ -1,0 +1,87 @@
+/* Melody tab. Left speaker is cyan, right is amber, both together purple, as elsewhere in the app. */
+.melody-fields{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.melody-operands{display:flex;align-items:flex-end;gap:8px}
+.melody-operands>span{padding-bottom:8px;color:var(--muted)}
+.melody-operands .tab-select{flex:1;min-width:0}
+.melody-operands input,.melody-operands select{width:100%}
+.melody-operand input{font-size:16px;text-align:center}
+.melody-toggle{display:flex;border:1px solid #29394e;border-radius:4px;padding:3px;gap:2px;background:#080f19}
+.melody-toggle button{flex:1;border:0;background:transparent;font-size:11px;padding:7px 0;color:#7f94ad}
+.melody-toggle button.active{background:#203044;color:#d4e8f5}
+.melody-fields+.tab-note,.melody-wide+.tab-note,.melody-proof+.tab-note{margin-top:12px}
+.melody-wide{width:100%;margin-top:16px}
+.melody-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#a5b6c9;cursor:pointer}
+.melody-proof{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:5px;background:#0a111c}
+.melody-proof b{font-size:18px;font-weight:500;color:#e2eef8}
+.melody-proof small{font-size:10px;line-height:1.5;color:var(--muted)}
+
+.melody-calibration{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font:9px 'IBM Plex Mono',monospace;color:var(--muted)}
+.melody-calibration span{display:flex;gap:5px;padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+.melody-calibration b{font-weight:400;color:#d1e0ef}
+
+.melody-bits{margin-left:10px;font-size:12px;letter-spacing:1.5px;color:var(--muted)}
+.melody-transport{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.melody-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,320px));gap:0 28px}
+.melody-sliders .range-label{margin-top:12px}
+
+.melody-roll{display:flex;border:1px solid var(--line);border-radius:5px;background:#09111b;overflow:hidden}
+.melody-keys{flex-shrink:0;border-right:1px solid var(--line);background:#0b1420}
+.melody-roll-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#304b64 #101a28}
+.melody-roll svg{display:block}
+.melody-roll text{font-family:'IBM Plex Mono',monospace;user-select:none}
+.melody-key-note{font-size:10px;fill:#d1e0ef}
+.melody-key-hz{font-size:8.5px;fill:var(--muted)}
+.melody-axis-title{font-size:8px;letter-spacing:.8px;fill:#60748c}
+.melody-lane{fill:#0b1420}
+.melody-lane.used{fill:#101b29}
+.melody-bar-line{stroke:#1d2a3a;stroke-width:1}
+.melody-bar-number{font-size:8.5px;fill:#60748c}
+.melody-playhead{stroke:#edf5ff;stroke-width:1.5;pointer-events:none}
+
+.melody-note{cursor:pointer}
+.melody-note rect{fill:transparent;stroke:#4a627c;stroke-width:1}
+.melody-note:hover rect{stroke:#9fb1c6}
+.melody-note.silent rect{stroke:#2e3f53;stroke-dasharray:2 2}
+.melody-note.sounding.left rect{fill:var(--cyan);stroke:var(--cyan)}
+.melody-note.sounding.right rect{fill:var(--amber);stroke:var(--amber)}
+.melody-note.sounding.both rect{fill:var(--purple);stroke:var(--purple)}
+.melody-note.current rect{filter:brightness(1.35)}
+/* The two rules below must outrank the speaker colours above. */
+.melody-roll .melody-note.wrong rect{stroke:var(--red);stroke-width:2.5;stroke-dasharray:none}
+.melody-roll .melody-note.silent.wrong rect{fill:#ff748938}
+.melody-roll .melody-note.selected rect{stroke:#fff;stroke-width:2;stroke-dasharray:none}
+.melody-wrong-tick{fill:var(--red);pointer-events:none}
+.melody-bass rect{fill:#2a3a4f;stroke:none}
+.melody-bass text{font-size:8px;fill:#9fb1c6}
+
+.melody-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.4px;color:var(--muted)}
+.melody-legend span{display:flex;align-items:center;gap:6px}
+.melody-legend i{display:inline-block;width:14px;height:8px;border-radius:2px;border:1px solid #4a627c}
+.melody-legend i.left{background:var(--cyan);border-color:var(--cyan)}
+.melody-legend i.right{background:var(--amber);border-color:var(--amber)}
+.melody-legend i.both{background:var(--purple);border-color:var(--purple)}
+.melody-legend i.silent{border-style:dashed;border-color:#3d5066}
+.melody-legend i.wrong{border:2px solid var(--red)}
+
+.melody-inspector{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-items:start}
+.melody-inspector-head{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.melody-inspector-head>div{margin-right:auto}
+.melody-inspector-head h2{margin:6px 0 0;font-size:17px;font-weight:500;color:#dfebf8}
+.melody-note-tag{display:flex;align-items:baseline;gap:8px;font:11px 'IBM Plex Mono',monospace;color:var(--muted)}
+.melody-note-tag b{font-size:17px;font-weight:500;color:#e2eef8}
+.melody-speakers{display:flex;flex-direction:column;gap:8px}
+.melody-speaker{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;gap:2px 10px;align-items:baseline;padding:9px 12px;border:1px solid var(--line);border-radius:5px;background:#0a111c;font-family:'IBM Plex Mono',monospace}
+.melody-speaker span{font-size:8.5px;letter-spacing:.8px;color:var(--muted)}
+.melody-speaker b{font-size:12px;font-weight:400;color:#bdd0e2;overflow-wrap:anywhere}
+.melody-speaker em{font-size:16px;font-style:normal;text-align:right;color:#61738b}
+.melody-speaker small{grid-column:2/-1;font-size:9px;color:var(--muted)}
+.melody-speaker.on.left{border-color:#295b71}.melody-speaker.on.left em{color:var(--cyan)}
+.melody-speaker.on.right{border-color:#5e4a2d}.melody-speaker.on.right em{color:var(--amber)}
+.melody-amplitude{position:relative;height:6px;margin:8px 0 14px;background:#273347;border-radius:2px}
+.melody-amplitude i{display:block;height:6px;background:var(--cyan);border-radius:2px;transition:width .12s}
+.melody-amplitude span{position:absolute;top:-4px;width:1px;height:14px;background:var(--amber)}
+.melody-decode dl{margin:0}
+.melody-decode dl>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1c2c3e;font-size:11px}
+.melody-decode dt{color:#7992aa}
+.melody-decode dd{margin:0;font:11px 'IBM Plex Mono',monospace;color:#bdd0e2}
+@media(max-width:700px){.melody-inspector{grid-template-columns:minmax(0,1fr)}}

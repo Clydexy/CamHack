@@ -34,6 +34,37 @@ Open the printed loopback address, choose **MacBook audio**, and press **Run on 
 
 The graph, oscilloscope, and timeline update as Python decodes each gate. Follow the active gate or select a completed gate to inspect its playback buffers and microphone samples. **Export trace** includes the full 200 ms capture for each gate. The bridge binds to localhost, and recordings stay on this machine. Hardware mode offers Start and Stop while the simulation retains its pause, step, and disturbance controls.
 
+## Run live on Linux
+
+The same bridge runs on Linux (tested on Ubuntu 24.04 with PipeWire). Install PortAudio, plus numpy for multiple-carrier mode, then start it the same way:
+
+```sh
+sudo apt install libportaudio2 python3-numpy
+npm run physical
+```
+
+The UI still says **MacBook audio**; it drives this machine's audio. By default the bridge opens ALSA's `default` device, which follows the PipeWire/PulseAudio default output and input. Set those to the built-in speakers and microphone (not headphones, HDMI or Bluetooth) in sound settings. To pick devices explicitly, list them and set environment variables, matched exactly first and then by substring:
+
+```sh
+python3 tools/probe_interference.py --list-devices
+PHASE_SHIFT_INPUT=pipewire PHASE_SHIFT_OUTPUT=pipewire npm run physical
+```
+
+`PHASE_SHIFT_PORTAUDIO=/path/to/libportaudio.so.2` overrides the library location. On Linux the stream uses PortAudio's higher default latency to avoid underruns; the 250 ms capture offset absorbs it (measured round trip on a ThinkPad X9-15: about 186 ms).
+
+The MacBook's fixed speaker phase (300° add, 120° cancel) does not transfer to other laptops: the phase at which two speakers add or cancel depends on where they sit relative to the microphone, and on a ThinkPad it also drifts by tens of degrees over a minute as people and objects move nearby. Off macOS the single-carrier runner therefore:
+
+- measures the constructive phase from its left-only and right-only calibration tones at the start of every run (`--auto-phase`), snapping to 15° steps, and cancels at that phase plus 180°;
+- inserts a left/right pilot pair every 8 gates (`--recalibrate-every 8`) and re-measures the amplitude scale and phase from it, so slow drift during a run is tracked. If a speaker briefly drops into the noise during a pilot, that pilot is skipped (listed under `skipped_pilots` in the report) and the previous calibration is kept;
+- plays each speaker alone for about 3 seconds before every run (`--auto-balance`) and rebalances their levels so both reach the microphone equally loud, starting from 0.035 (left) and 0.05 (right). Unbalanced speakers cannot cancel below the XOR threshold, and the balance is not stable: on the ThinkPad X9-15 it was even one day and 2.2× the next. If the quieter speaker arrives less than 10× above the background noise, the run stops and asks for more volume;
+- stops with a message if the speaker volume changes during the run (read with PipeWire's `wpctl`). Every gate is decoded against levels measured at the start, so a volume change mid-run silently corrupts all later gates.
+
+Runs need the speakers fairly loud: in a noisy room the ThinkPad needed 100% system volume. Set the volume before starting, then keep hands off the laptop and its volume until the run finishes. Reaching for the laptop moves the sound reflections and is the main remaining source of misread gates.
+
+The GUI uses these defaults. Override them for another laptop with `PHASE_SHIFT_LEFT_LEVEL` and `PHASE_SHIFT_RIGHT_LEVEL` (starting levels before balancing), `PHASE_SHIFT_FREQUENCY`, `PHASE_SHIFT_AUTO_PHASE`, `PHASE_SHIFT_AUTO_BALANCE` and `PHASE_SHIFT_RECALIBRATE_EVERY`. macOS defaults are unchanged.
+
+`tools/macbook_carriers.json` was measured on a MacBook, so multiple-carrier mode needs re-profiling with `tools/test_carrier_capacity.py` before it is reliable here.
+
 ## Present the demo
 
 1. Choose **Perfect synchronisation**. The 13 × 11 circuit evaluates through measured signals, producing 143. At the default 4-bit width the output is `10001111`.

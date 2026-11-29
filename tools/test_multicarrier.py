@@ -7,7 +7,9 @@ from pathlib import Path
 from random import Random
 from statistics import median
 
-from probe_interference import BLOCK, RATE, SEGMENT, capture, render_segments, write_recording
+from probe_interference import (
+    BLOCK, INPUT_DEVICE, OUTPUT_DEVICE, RATE, SEGMENT, capture, render_segments, write_recording,
+)
 from run_physical_multiplier import KINDS, OFFSET, WINDOW, load_wiring
 from test_physical_gates import THRESHOLDS, trials_for_cycle
 
@@ -33,7 +35,7 @@ def record(path, segments, callback=None, frames_per_buffer=BLOCK):
     playback = array("f")
     for segment in segments:
         playback.extend(segment)
-    samples, devices, flags, missing = capture(playback, "MacBook", "MacBook", on_segment=callback, frames_per_buffer=frames_per_buffer)
+    samples, devices, flags, missing = capture(playback, INPUT_DEVICE, OUTPUT_DEVICE, on_segment=callback, frames_per_buffer=frames_per_buffer)
     write_recording(path, samples)
     if flags or missing:
         raise RuntimeError(f"Invalid stream: flags={flags}, missing={missing}")

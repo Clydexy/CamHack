@@ -9,7 +9,7 @@ from random import Random
 from statistics import mean, median, stdev
 
 from probe_interference import (
-    RATE, SEGMENT, analyze, capture, render_segments, write_recording,
+    INPUT_DEVICE, OUTPUT_DEVICE, RATE, SEGMENT, analyze, capture, render_segments, write_recording,
 )
 
 FREQUENCY = 2200
@@ -75,7 +75,7 @@ def main():
     total_seconds = len(segments) * SEGMENT / RATE
     print(f"Capturing {len(trials)} gate trials over {total_seconds:.1f} seconds.", flush=True)
     playback = render_segments(segments, LEFT_LEVEL, FREQUENCY, RIGHT_LEVEL)
-    recorded, devices, flags, missing = capture(playback, "MacBook", "MacBook")
+    recorded, devices, flags, missing = capture(playback, INPUT_DEVICE, OUTPUT_DEVICE)
     write_recording(args.output / "microphone.wav", recorded)
     measurements = analyze(recorded, segments, FREQUENCY)[len(warmup):]
     calibrations = measurements[:len(calibration)]

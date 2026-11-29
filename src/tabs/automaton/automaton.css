@@ -1,0 +1,24 @@
+/* Automaton tab. Shared primitives live in src/shared/shared.css. */
+.automaton-fields{gap:12px}
+.automaton-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.automaton-pair select{width:100%;min-width:0}
+.automaton-wide{width:100%;margin-top:14px}
+.automaton-sync-buttons{margin-top:16px}
+.automaton-spaced{margin-top:14px}
+.automaton-warning{color:var(--amber)}
+.automaton-page .tab-note+.tab-note{margin-top:8px}
+
+.automaton-board{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.automaton-board canvas{outline:1px solid var(--line);image-rendering:pixelated}
+.automaton-editable{cursor:pointer}
+.automaton-strip-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;margin:12px 0 6px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+
+.automaton-legend{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:#a5b6c9}
+.automaton-swatch{display:inline-flex;align-items:center;gap:7px}
+.automaton-swatch i{width:11px;height:11px;border-radius:2px;border:1px solid #2b3a4d}
+
+.automaton-table{width:100%;border-collapse:collapse;font:11px 'IBM Plex Mono',monospace;color:#b6c7db}
+.automaton-table th{text-align:left;font-weight:400;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:0 12px 8px 0}
+.automaton-table td{padding:7px 12px 7px 0;border-top:1px solid var(--line)}
+.automaton-table td:last-child{color:var(--muted)}
+.automaton-current td:not(:last-child){color:var(--cyan)}

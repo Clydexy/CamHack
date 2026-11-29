@@ -1,0 +1,44 @@
+/* Tab shell and the primitives every tab shares. Tab-specific rules live beside each tab. */
+.shell{min-height:100vh;display:flex;flex-direction:column}
+.shell-tabs{height:40px;flex-shrink:0;display:flex;align-items:stretch;gap:2px;padding:0 16px;background:#070b12;border-bottom:1px solid var(--line);overflow-x:auto;font:10px 'IBM Plex Mono',monospace;letter-spacing:1px}
+.shell-tabs a{display:flex;align-items:center;padding:0 14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;text-transform:uppercase}
+.shell-tabs a:hover{color:#d4e8f5}
+.shell-tabs a.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.shell-view{flex:1;display:flex;flex-direction:column;min-width:0}
+.shell-view[hidden]{display:none}
+.shell .workstation{min-height:calc(100vh - 40px);flex:1}
+.tab-loading,.tab-error{padding:48px 24px;color:var(--muted);font:11px 'IBM Plex Mono',monospace}
+.tab-error{color:var(--red)}
+.tab-page{flex:1;display:flex;flex-direction:column;gap:16px;padding:20px 24px 28px;min-width:0}
+.tab-header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.tab-header h1{margin:6px 0 0;font-size:24px;letter-spacing:-.6px;color:#edf5ff}
+.tab-header p{margin:8px 0 0;max-width:760px;color:#9fb1c6;line-height:1.5}
+.tab-header-aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tab-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.tab-grid.wide-side{grid-template-columns:340px minmax(0,1fr)}
+.tab-stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tab-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:#0d1420;border:1px solid var(--line);border-radius:6px;padding:16px 18px;min-width:0}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;font:10px 'IBM Plex Mono',monospace;letter-spacing:.8px;color:#b6c7db;text-transform:uppercase}
+.card-title>span:last-child:not(:first-child){font-size:9px;color:var(--muted)}
+.card canvas{display:block;max-width:100%}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat b{font:500 22px 'IBM Plex Mono',monospace;color:#e2eef8}
+.stat small{font:9px 'IBM Plex Mono',monospace;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+.stat.good b{color:var(--green)}.stat.warn b{color:var(--amber)}.stat.bad b{color:var(--red)}
+.stat-row{display:flex;gap:28px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:4px;border:1px solid #2b3b50;font:9px 'IBM Plex Mono',monospace;letter-spacing:.6px;color:#92a6bb;white-space:nowrap}
+.pill.simulated{color:var(--purple);border-color:#3d3466;background:#1a1730}
+.pill.physical{color:var(--green);border-color:#244f40;background:#142820}
+.pill.reference{color:var(--muted)}
+.pill.warn{color:var(--amber);border-color:#61472a;background:#2a2114}
+.pill.bad{color:var(--red);border-color:#6b2c39;background:#2a141a}
+.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;background:#65d6ed;color:#082330;border-color:#65d6ed;font-size:12px;font-weight:700;white-space:nowrap}
+.primary-button:hover:not(:disabled){background:#91e9fa;border-color:#91e9fa}
+.ghost-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;font-size:11px;white-space:nowrap}
+.ghost-button.active{background:#203044;border-color:#517087;color:#d4e8f5}
+.tab-select{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#a5b6c9}
+.tab-select select,.tab-select input{background:#080f19;border:1px solid #29394e;border-radius:4px;color:#d1e0ef;padding:7px 8px}
+.tab-note{font-size:11px;line-height:1.5;color:var(--muted);margin:0}
+.mono{font-family:'IBM Plex Mono',monospace}
+@media(max-width:900px){.tab-grid,.tab-grid.wide-side{grid-template-columns:minmax(0,1fr)}.tab-page{padding:16px}}

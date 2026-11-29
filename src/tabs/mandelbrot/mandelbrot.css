@@ -1,0 +1,66 @@
+/* Mandelbrot tab. */
+.mandelbrot-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mandelbrot-picture{margin:0;min-width:0}
+.mandelbrot-picture figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:26px;margin-bottom:8px;font:10px 'IBM Plex Mono',monospace;letter-spacing:.8px;color:#b6c7db;text-transform:uppercase}
+.mandelbrot-frame{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#0d1420}
+.mandelbrot-frame canvas{width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
+.mandelbrot-marker{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000c,inset 0 0 0 1px #000c;pointer-events:none}
+.mandelbrot-progress{height:3px;margin-top:12px;border-radius:2px;background:#243247;overflow:hidden}
+.mandelbrot-progress i{display:block;height:100%;background:var(--purple)}
+.mandelbrot-progress i.finished{background:var(--green)}
+.mandelbrot-under{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.mandelbrot-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#a5b6c9;cursor:pointer}
+.mandelbrot-legend{display:flex;align-items:center;gap:8px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.mandelbrot-legend i{display:block;width:120px;height:8px;border-radius:2px;background:linear-gradient(90deg,#09101c,#184a66 22%,#63d5ee 45%,#ac8ef4 65%,#e8b56a 85%,#fff4dc)}
+.mandelbrot-legend b{display:block;width:14px;height:8px;border-radius:2px;background:#04070c;border:1px solid var(--line)}
+.mandelbrot-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mandelbrot-fields .tab-select{min-width:0}
+.mandelbrot-fields select{width:100%;min-width:0}
+.mandelbrot-actions{display:flex;gap:8px;margin-top:16px}
+.mandelbrot-actions .primary-button{flex:1}
+.mandelbrot-presets{display:grid;gap:6px}
+.mandelbrot-presets button{text-align:left;padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.mandelbrot-presets button b{font-size:12px;font-weight:600;color:#d4e8f5}
+.mandelbrot-presets button span{font-size:11px;line-height:1.4;color:var(--muted)}
+.mandelbrot-presets button.active{background:#1a1730;border-color:#3d3466}
+.mandelbrot-presets button.active b{color:var(--purple)}
+.mandelbrot-circuit{width:100%;border-collapse:collapse;font:11px 'IBM Plex Mono',monospace;color:#a5b6c9}
+.mandelbrot-circuit td{padding:4px 0;border-bottom:1px solid #172333}
+.mandelbrot-circuit td:last-child{text-align:right;color:#d1e0ef}
+.mandelbrot-circuit tr:last-child td{border-bottom:0;color:var(--cyan)}
+.mandelbrot-pending{color:var(--amber);margin-top:12px}
+.mandelbrot-tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:18px 20px}
+.mandelbrot-tally .stat b{font-size:20px}
+.mandelbrot-inspector{display:flex;flex-direction:column;gap:14px}
+.mandelbrot-pixel{margin:0;font-size:12px;color:#a5b6c9;line-height:1.6}
+.mandelbrot-pixel b{color:var(--amber);font-weight:500}
+.mandelbrot-pixel span{color:var(--muted)}
+.mandelbrot-inspector .stat b{font-size:17px}
+.mandelbrot-orbit{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.mandelbrot-plot{margin:0;min-width:0}
+.mandelbrot-plot svg{display:block;width:100%;background:#09121d;border:1px solid var(--line);border-radius:4px}
+.mandelbrot-plot figcaption{margin-top:6px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.4px;color:var(--muted)}
+.mandelbrot-plot svg *{vector-effect:non-scaling-stroke}
+.mandelbrot-plot line{stroke:#1d2b3d;stroke-width:1}
+.mandelbrot-plot .escape{fill:none;stroke:#3a4c63;stroke-width:1;stroke-dasharray:4 4}
+.mandelbrot-plot polyline{fill:none;stroke-linejoin:round}
+.mandelbrot-plot .reference{stroke:var(--muted);stroke-width:3.5;opacity:.7}
+.mandelbrot-plot .acoustic{stroke:var(--cyan);stroke-width:1.4}
+.mandelbrot-plot .acoustic-point{fill:var(--cyan)}
+.mandelbrot-plot .start{fill:var(--amber)}
+.mandelbrot-plot .parted{fill:none;stroke:var(--red);stroke-width:1.6}
+.mandelbrot-steps{max-height:248px;overflow:auto;border:1px solid var(--line);border-radius:4px;scrollbar-width:thin;scrollbar-color:#304b64 #101a28}
+.mandelbrot-steps table{width:100%;border-collapse:collapse;font-size:11px}
+.mandelbrot-steps th{position:sticky;top:0;background:#101a28;text-align:left;font-weight:400;font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:7px 10px}
+.mandelbrot-steps td{padding:4px 10px;border-top:1px solid #172333;color:#bdd0e2;white-space:nowrap}
+.mandelbrot-steps td:nth-child(3){color:var(--muted)}
+.mandelbrot-steps td:last-child{color:var(--red)}
+.mandelbrot-steps tr.parted td:nth-child(2){color:var(--red)}
+.mandelbrot-key{display:flex;gap:14px;flex-wrap:wrap;font:9px 'IBM Plex Mono',monospace;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.mandelbrot-key span{display:flex;align-items:center;gap:6px}
+.mandelbrot-key i{display:block;width:14px;height:2px;background:var(--cyan)}
+.mandelbrot-key i.reference{background:var(--muted);height:3px}
+.mandelbrot-key i.start{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.mandelbrot-key i.parted{width:9px;height:9px;border-radius:50%;background:none;border:1.5px solid var(--red)}
+@media(max-width:1100px){.mandelbrot-orbit{grid-template-columns:minmax(0,1fr)}.mandelbrot-plot{max-width:360px}}
+@media(max-width:700px){.mandelbrot-pictures{grid-template-columns:minmax(0,1fr)}}
